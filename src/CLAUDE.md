@@ -37,7 +37,7 @@
 - To test performance, build the executable with "make clean && make BUILD_TYPE=avx2 CC=clang -j profiled", then run the executable with "bench" as an argument. The relevant output metric is NPS: higher is better.
 - However, NPS is not the definitive measure of performance: SPRT testing is.
 
-w## Instructions for Claude
+## Instructions for Claude
 - Include only the src directory and the nnue subdirectory in scope, unless told otherwise. Code in the syzygy subdirectory belongs to a separate project, and should not be modified.
 - Do not make or suggest changes outside the scope of the assigned task.
 - Do not make or suggest non-functional changes to the code.
