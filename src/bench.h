@@ -7,6 +7,8 @@
 #include <iostream>
 #include <string>
 
+#include <cstdint>
+
 class SearchController;
 
 class Bench {
