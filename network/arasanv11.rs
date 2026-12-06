@@ -81,7 +81,7 @@ const NET_NAME: &str = "arasan11";
 const NETWORK_VERSION: u8 = arasan_pack::PACKED_VERSION;
 const MAP_THREADS: u8 = 8;
 const SAVE_RATE: usize = 200;
-const DATA_PATH: &str = "/data3/bullet/dec25-may26-test91filtered-interleaved.bullet";
+const DATA_PATH: &str = "/data3/bullet/lc0-test91-dec25-nov26+selfplay.bullet";
 
 const NUM_OUTPUT_BUCKETS: usize = 8;
 const L1: usize = 768; // feature transformer width (per perspective)
@@ -98,15 +98,15 @@ const QP: i32 = (255 * 255) >> (16 - 7); // 127
 const PP_RANGE: f32 = i8::MAX as f32 / (QA as f32);
 const TH_RANGE: f32 = PP_RANGE;
 
-const SUPERBATCHES: usize = 800;
+const SUPERBATCHES: usize = 1000;
 const BATCH_SIZE: usize = 16_384;
 const BATCHES_PER_SUPERBATCH: usize = 6104;
 
 // Three-stage schedule (LR and WDL), after bullet's examples/advanced/main.rs.
 // The stage lengths must sum to SUPERBATCHES.
-const STAGE0: usize = 130;
-const STAGE1: usize = 540;
-const STAGE2: usize = 130;
+const STAGE0: usize = 162;
+const STAGE1: usize = 675;
+const STAGE2: usize = 163;
 const WARMUP_SBS: usize = STAGE0 / 2;
 const WARMUP_MAX_LR: f32 = 2e-3;
 const WARMUP_MIN_LR: f32 = 1e-4;
