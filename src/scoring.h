@@ -33,8 +33,32 @@ class Scoring
 
     ~Scoring();
 
-    // evaluate "board" from the perspective of the side to move.
-    score_t evalu8( const Board &board, bool useCache = true );
+    // Raw Arasan scoring units (NOT centipawns).
+    struct EvalScores {
+      score_t mid = 0;
+      score_t end = 0;
+      score_t any = 0;
+    };
+
+    struct EvalSides {
+      EvalScores white;
+      EvalScores black;
+    };
+
+    struct EvaluationReport {
+      EvalSides material;
+      EvalSides endgame;
+      EvalSides positional;
+      EvalSides threats;
+      EvalSides pawns;
+      EvalSides total;
+      score_t finalScore = 0; // Side-to-move perspective
+      bool fromBitbase = false;
+    };
+
+    // Passing a report records contributions without changing evaluation.
+    score_t evalu8( const Board &board, bool useCache = true,
+                    EvaluationReport *report = nullptr );
 
 #ifdef NNUE
     // evaluate using the nnue. If set the node pointer is used to

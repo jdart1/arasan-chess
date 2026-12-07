@@ -21,8 +21,8 @@
 #include <climits>
 #include <iomanip>
 
-//#define PAWN_DEBUG
-//#define EVAL_DEBUG
+#define PAWN_DEBUG
+#define EVAL_DEBUG
 //#define ATTACK_DEBUG
 
 const int Params::MATERIAL_SCALE[32] =
@@ -1643,15 +1643,32 @@ void Scoring::calcPawnEntry(const Board &board, PawnHashEntry &pawnEntry) {
    pawnEntry.hc = board.pawnHash();
 }
 
-score_t Scoring::evalu8(const Board &board, bool useCache) {
+score_t Scoring::evalu8(const Board &board, bool useCache, EvaluationReport *report) {
 
    score_t score;
+   if (report) *report = EvaluationReport{};
 
    if ((score = tryBitbase(board)) != Constants::INVALID_SCORE) {
+       if (report) {
+          report->fromBitbase = true;
+          report->finalScore = score;
+       }
        return score;
    }
 
    Scores wScores, bScores;
+   Scores previousWhite, previousBlack;
+   // Capture each stage's delta. Some functions update the opponent's score.
+   auto capture = [&](EvalSides &dst) {
+      dst.white = {wScores.mid - previousWhite.mid,
+                   wScores.end - previousWhite.end,
+                   wScores.any - previousWhite.any};
+      dst.black = {bScores.mid - previousBlack.mid,
+                   bScores.end - previousBlack.end,
+                   bScores.any - previousBlack.any};
+      previousWhite = wScores;
+      previousBlack = bScores;
+   };
    const Material &wMat = board.getMaterial(White);
    const Material &bMat = board.getMaterial(Black);
 
@@ -1668,6 +1685,7 @@ score_t Scoring::evalu8(const Board &board, bool useCache) {
            adjustMaterialScore(board,Black,bScores);
        }
    }
+   if (report) capture(report->material);
 #ifdef EVAL_DEBUG
    score_t adjusted = wScores.blend(b_materialLevel) - bScores.blend(w_materialLevel);
    std::cout << "adjusted material score = " << (board.sideToMove() == White ? adjusted : -adjusted) << std::endl;
@@ -1728,6 +1746,8 @@ score_t Scoring::evalu8(const Board &board, bool useCache) {
       }
    }
 
+   if (report) capture(report->endgame);
+
    if (posEval) {
        AttackInfo ai;
        // compute positional scores
@@ -1737,12 +1757,20 @@ score_t Scoring::evalu8(const Board &board, bool useCache) {
        positionalScore<Black>(board, pawnEntry, blackKPEntry, whiteKPEntry,
                               ai,
                               bScores, wScores);
+       if (report) capture(report->positional);
        // now that we have attack info, calculate threat scores
        threatScore<White>(board, ai, wScores);
        threatScore<Black>(board, ai, bScores);
+       if (report) capture(report->threats);
        // And also pawn scores, which use the attack info
        pawnScore(board, White, pawnEntry.pawnData(White), ai, wScores);
        pawnScore(board, Black, pawnEntry.pawnData(Black), ai, bScores);
+       if (report) capture(report->pawns);
+   }
+
+   if (report) {
+      report->total.white = {wScores.mid, wScores.end, wScores.any};
+      report->total.black = {bScores.mid, bScores.end, bScores.any};
    }
 
 #ifdef EVAL_DEBUG
@@ -1764,6 +1792,7 @@ score_t Scoring::evalu8(const Board &board, bool useCache) {
    if (board.sideToMove() == Black) {
       score = -score;
    }
+   if (report) report->finalScore = score;
 
 #ifdef _DEBUG
 #ifdef TUNE

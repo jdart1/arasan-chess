@@ -2199,6 +2199,49 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
           std::cerr << "usage: perft <depth>" << std::endl;
        }
     }
+    // One tagged machine-readable JSON line, even with protocol banners.
+    else if (cmd_word == "evaljson") {
+        if (cmd_args.empty()) {
+            std::cerr << "usage: evaljson <fen-file>" << std::endl;
+        } else {
+            std::ifstream pos_file(cmd_args.c_str(), std::ios::in);
+            Board evalBoard;
+            if (!(pos_file >> evalBoard)) {
+                std::cerr << "File not found, or bad format." << std::endl;
+            } else {
+                globals::delayedInit();
+                Scoring::init();
+                Scoring scorer;
+                scorer.init();
+                Scoring::EvaluationReport report;
+                scorer.evalu8(evalBoard, false, &report);
+                auto emitScores = [](const Scoring::EvalScores &s) {
+                    std::cout << "{\"mid\":" << s.mid << ",\"end\":" << s.end
+                              << ",\"any\":" << s.any << "}";
+                };
+                auto emitSides = [&](const Scoring::EvalSides &s) {
+                    std::cout << "{\"white\":";
+                    emitScores(s.white);
+                    std::cout << ",\"black\":";
+                    emitScores(s.black);
+                    std::cout << "}";
+                };
+                std::cout << "ARASAN_EVAL_JSON {\"version\":1,"
+                          << "\"scoreUnits\":\"arasan_internal\","
+                          << "\"scorePerspective\":\"side_to_move\","
+                          << "\"scoreRaw\":" << report.finalScore
+                          << ",\"fromBitbase\":" << (report.fromBitbase ? "true" : "false")
+                          << ",\"stages\":{";
+                std::cout << "\"material\":"; emitSides(report.material);
+                std::cout << ",\"endgame\":"; emitSides(report.endgame);
+                std::cout << ",\"positional\":"; emitSides(report.positional);
+                std::cout << ",\"threats\":"; emitSides(report.threats);
+                std::cout << ",\"pawns\":"; emitSides(report.pawns);
+                std::cout << ",\"total\":"; emitSides(report.total);
+                std::cout << "}}" << std::endl;
+            }
+        }
+    }
     else if (cmd_word == "eval") {
         std::string filename;
         if (cmd_args.length()) {
