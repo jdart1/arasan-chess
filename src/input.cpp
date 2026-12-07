@@ -1,4 +1,4 @@
-// Copyright 2021, 2024 by Jon Dart. All Rights Reserved.
+// Copyright 2021, 2024, 2026 by Jon Dart. All Rights Reserved.
 //
 #include "input.h"
 #include "globals.h"
@@ -27,7 +27,7 @@ static unsigned processCmdChars(char *buf,unsigned len,std::vector<std::string> 
             // handle CR + LF if present
             if (i+1 < len && (buf[i+1] == '\r' || buf[i+1] == '\n')) i++;
             if (cmd.length()) {
-                last = i;
+                last = i + 1;
                 std::unique_lock<std::mutex> lock(mtx);
                 cmds.push_back(cmd);
                 cmd.clear();
@@ -39,7 +39,7 @@ static unsigned processCmdChars(char *buf,unsigned len,std::vector<std::string> 
     if (cmd.length()) {
         const unsigned unparsed = len - last;
         // copy incomplete line to start of buffer
-        std::memcpy(buf,buf+last,unparsed);
+        std::memmove(buf,buf+last,unparsed);
         return unparsed;
     } else {
         return 0;
@@ -94,7 +94,7 @@ bool Input::checkInput(std::vector<std::string> &cmds, std::mutex &mtx) {
         }
         else if (bytes) {
             // parse into commands:
-            buf_index = processCmdChars(buf + buf_index, bytes, cmds, mtx);
+            buf_index = processCmdChars(buf, buf_index + bytes, cmds, mtx);
             return true;
         }
     }
@@ -117,7 +117,7 @@ bool Input::readInput(std::vector<std::string> &cmds, std::mutex &mtx)
         }
         bSuccess = ReadConsole(hStdin, buf + buf_index, BUF_SIZE - buf_index, &dwRead, NULL);
         if (bSuccess) {
-            buf_index = processCmdChars(buf, dwRead, cmds, mtx);
+            buf_index = processCmdChars(buf, buf_index + dwRead, cmds, mtx);
             return true;
         }
         else {
