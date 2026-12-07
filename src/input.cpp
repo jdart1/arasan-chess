@@ -116,6 +116,11 @@ bool Input::readInput(std::vector<std::string> &cmds, std::mutex &mtx)
     // Linux/Mac or non-console Windows code
     std::string cmd;
     if (std::getline(std::cin, cmd)) {
+        // prepend any incomplete line left by checkInput
+        if (partial.length()) {
+            cmd.insert(0, partial);
+            partial.clear();
+        }
         if (cmd.length()) {
             std::unique_lock<std::mutex> lock(mtx);
             cmds.push_back(cmd);
