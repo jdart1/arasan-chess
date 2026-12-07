@@ -17,37 +17,24 @@ extern "C" {
 #endif
 };
 
-static unsigned processCmdChars(char *buf,unsigned len,std::vector<std::string> &cmds, std::mutex &mtx) {
-    // try to parse the buffer into command lines
-    std::string cmd;
-    unsigned last = 0;
+static void processCmdChars(const char *data, unsigned len, std::string &partial,
+                            std::vector<std::string> &cmds, std::mutex &mtx) {
+    // parse into command lines; an incomplete last line is kept in partial
     for (unsigned i = 0; i < len; ++i) {
-        char c = buf[i];
+        const char c = data[i];
         if (c == '\r' || c == '\n') {
-            // handle CR + LF if present
-            if (i+1 < len && (buf[i+1] == '\r' || buf[i+1] == '\n')) i++;
-            if (cmd.length()) {
-                last = i + 1;
+            if (partial.length()) {
                 std::unique_lock<std::mutex> lock(mtx);
-                cmds.push_back(cmd);
-                cmd.clear();
+                cmds.push_back(partial);
+                partial.clear();
             }
         } else {
-            cmd += c;
+            partial += c;
         }
-    }
-    if (cmd.length()) {
-        const unsigned unparsed = len - last;
-        // copy incomplete line to start of buffer
-        std::memmove(buf,buf+last,unparsed);
-        return unparsed;
-    } else {
-        return 0;
     }
 }
 
 Input::Input()
-    : buf_index(0)
 {
 }
 
@@ -56,11 +43,12 @@ bool Input::checkInput(std::vector<std::string> &cmds, std::mutex &mtx) {
     DWORD nchar;
     if (PeekNamedPipe(GetStdHandle(STD_INPUT_HANDLE), NULL, 0,
                       NULL, &nchar, NULL)) {
-         for (unsigned i = 0; i < nchar && buf_index < BUF_SIZE; i++) {
-            buf[buf_index++] = getc(stdin);
+         unsigned n = 0;
+         for (; n < nchar && n < BUF_SIZE; n++) {
+            buf[n] = getc(stdin);
          }
          // parse into commands:
-         buf_index = processCmdChars(buf,buf_index,cmds,mtx);
+         processCmdChars(buf, n, partial, cmds, mtx);
          return true;
     } else {
         return false;
@@ -87,14 +75,14 @@ bool Input::checkInput(std::vector<std::string> &cmds, std::mutex &mtx) {
     data=FD_ISSET(STDIN_FILENO, &readfds);
     if (data>0) {
         // we have something to read
-        int bytes = read(STDIN_FILENO,buf+buf_index,BUF_SIZE-buf_index);
+        int bytes = read(STDIN_FILENO, buf, BUF_SIZE);
         if (bytes == -1) {
             perror("input poll: read");
             return false;
         }
         else if (bytes) {
             // parse into commands:
-            buf_index = processCmdChars(buf, buf_index + bytes, cmds, mtx);
+            processCmdChars(buf, bytes, partial, cmds, mtx);
             return true;
         }
     }
@@ -115,9 +103,9 @@ bool Input::readInput(std::vector<std::string> &cmds, std::mutex &mtx)
                             ENABLE_MOUSE_INPUT | ENABLE_PROCESSED_INPUT)) {
             std::cerr << "SetConsoleMode failed" << std::endl;
         }
-        bSuccess = ReadConsole(hStdin, buf + buf_index, BUF_SIZE - buf_index, &dwRead, NULL);
+        bSuccess = ReadConsole(hStdin, buf, BUF_SIZE, &dwRead, NULL);
         if (bSuccess) {
-            buf_index = processCmdChars(buf, buf_index + dwRead, cmds, mtx);
+            processCmdChars(buf, dwRead, partial, cmds, mtx);
             return true;
         }
         else {

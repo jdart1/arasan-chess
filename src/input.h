@@ -1,4 +1,4 @@
-// Copyright 2021 by Jon Dart. All Rights Reserved.
+// Copyright 2021, 2026 by Jon Dart. All Rights Reserved.
 //
 #ifndef _INPUT_H
 #define _INPUT_H
@@ -26,7 +26,8 @@ class Input {
  protected:
   static unsigned constexpr BUF_SIZE = 1024;
   char buf[BUF_SIZE];
-  unsigned buf_index;
+  // incomplete command line carried over between reads
+  std::string partial;
 
 };
 
