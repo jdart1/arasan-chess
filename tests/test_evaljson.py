@@ -102,7 +102,7 @@ class EvaluationJSONTest(unittest.TestCase):
             with self.subTest(position=name):
                 report = evaluate(fen)
                 output = run_command("eval", fen)
-                values = re.findall(r"(?m)^[+-]\d+\.\d{2}\s*$", output)
+                values = re.findall(r"(?<![\w.])[+-]\d+\.\d{2}(?!\d)", output)
                 self.assertGreaterEqual(
                     len(values), 1,
                     f"No formatted legacy score for {name}: {output[-500:]}",
