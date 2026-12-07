@@ -16,6 +16,15 @@
 #include <cmath>
 #include <regex>
 
+const int Options::MIN_RATING = 1000;
+const int Options::MAX_RATING = 3450;
+const int Options::MIN_HASH = 4;
+#ifdef _64BIT
+const int Options::MAX_HASH = 64 * 1024;
+#else
+const int Options::MAX_HASH = 2048;
+#endif
+
 #ifdef SYZYGY_TBS
 std::string Options::tbPath() const { return search.syzygy_path; }
 #endif
@@ -58,7 +67,7 @@ static void set_strength_option(const std::string &name, int &value,
     value = tmp;
 }
 
-void Options::setMemoryOption(size_t &value, const std::string &valueString) {
+bool Options::setMemoryOption(size_t &value, const std::string &valueString) {
     std::string s(valueString);
     auto it = s.end() - 1;
     size_t mult = 1L;
@@ -75,9 +84,11 @@ void Options::setMemoryOption(size_t &value, const std::string &valueString) {
     std::stringstream ss(s);
     size_t val;
     if ((ss >> val).fail())
-        return; // invalid value
-    else
+        return false; // invalid value
+    else {
         value = (size_t)val * mult;
+        return validateHashSize(value / (1024 * 1024));
+    }
 }
 
 void Options::set_option(const std::string &name, const std::string &value) {

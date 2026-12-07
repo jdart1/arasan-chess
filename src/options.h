@@ -12,8 +12,7 @@
 class Options {
 
   public:
-    static constexpr int MIN_RATING = 1000;
-    static constexpr int MAX_RATING = 3450;
+    static const int MIN_RATING, MAX_RATING, MIN_HASH, MAX_HASH;
 
     struct BookOptions {
         BookOptions();
@@ -107,12 +106,16 @@ class Options {
         return MIN_RATING + (strength) * (MAX_RATING - MIN_RATING) / 100;
     }
 
-    static void setMemoryOption(size_t &value, const std::string &valueString);
+    static bool setMemoryOption(size_t &value, const std::string &valueString);
 
     std::string tbPath() const;
 
     // sets options based on a .rc file
     bool init(const std::string &optionsFile, bool memorySet = false, bool cpusSet = false);
+
+    static bool validateHashSize(int size) {
+        return size >= MIN_HASH && size <= MAX_HASH;
+    }
 
   private:
     void set_option(const std::string &name, const std::string &value);

@@ -67,7 +67,10 @@ int CDECL main(int argc, char **argv) {
             break;
         case 'H':
             ++arg;
-            Options::setMemoryOption(globals::options.search.hash_table_size, argv[arg]);
+            if (!Options::setMemoryOption(globals::options.search.hash_table_size, argv[arg])) {
+                std::cerr << "invalid hash size" << std::endl;
+                return -1;
+            }
             memorySet = true;
             break;
         case 'r':

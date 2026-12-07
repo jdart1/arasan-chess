@@ -171,6 +171,29 @@ void Protocol::poll(bool &polling_terminated)
     }
 }
 
+void Protocol::setHashValue(const std::string &value) {
+    if (!memorySet) {
+        size_t old = globals::options.search.hash_table_size;
+        // size is in megabytes
+        std::stringstream buf(value);
+        int size;
+        buf >> size;
+        if (buf.fail()) {
+            std::cout << debugPrefix << "failed to parse hash value " << value << std::endl;
+        } else if (!Options::validateHashSize(size)) {
+            std::cout << debugPrefix << "invalid hash size" << std::endl;
+        } else {
+            globals::options.search.hash_table_size = (size_t)size * 1024L * 1024L;
+            if (old != globals::options.search.hash_table_size) {
+                searcher->resizeHash(globals::options.search.hash_table_size);
+            }
+        }
+    } else {
+        std::cout << debugPrefix << "warning: memory command ignored due to -H on command line"
+                  << std::endl;
+    }
+}
+
 Move Protocol::get_move(const std::string &cmd_word, const std::string &cmd_args) {
     std::string move;
     if (cmd_word == "usermove") {
@@ -1678,12 +1701,9 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
         std::cout << std::endl;
         std::cout << "id author Jon Dart" << std::endl;
         std::cout << "option name Hash type spin default " <<
-            globals::options.search.hash_table_size/(1024L*1024L) << " min 4 max " <<
-#ifdef _64BIT
-            "64000" << std::endl;
-#else
-            "2000" << std::endl;
-#endif
+            globals::options.search.hash_table_size/(1024L*1024L) << " min " <<
+            Options::MIN_HASH << " max " <<
+            Options::MAX_HASH << std::endl;
         std::cout << "option name Ponder type check default " << std::boolalpha <<
             globals::options.search.ponder << std::endl;
         std::cout << "option name Contempt type spin default 0 min -200 max 200" << std::endl;
@@ -1748,22 +1768,7 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
             }
         }
         if (uciOptionCompare(name,"Hash")) {
-            if (!memorySet) {
-                size_t old = globals::options.search.hash_table_size;
-                // size is in megabytes
-                std::stringstream buf(value);
-                int size;
-                buf >> size;
-                if (buf.bad()) {
-                    std::cout << debugPrefix << "problem setting hash size to " << buf.str() << std::endl;
-                }
-                else {
-                    globals::options.search.hash_table_size = (size_t)size*1024L*1024L;
-                    if (old != globals::options.search.hash_table_size) {
-                       searcher->resizeHash(globals::options.search.hash_table_size);
-                    }
-                }
-            }
+            setHashValue(value);
         }
         else if (uciOptionCompare(name,"Ponder")) {
             globals::options.setOption<bool>(value, globals::options.search.ponder);
@@ -2631,26 +2636,7 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
     else if (cmd_word == "memory") {
         // Setting -H on the Arasan command line takes precedence over
         // what the GUI sets
-        if (!memorySet) {
-            // set memory size in MB
-            std::stringstream ss(cmd_args);
-            uint64_t mbs;
-            ss >> mbs;
-            if (ss.fail() || ss.bad()) {
-               std::cout << debugPrefix << "invalid value following 'memory'" << std::endl;
-            } else {
-               size_t mb_size = mbs*1024L*1024L;
-               if (doTrace) {
-                   std::cout << debugPrefix << "setting hash size to " << mb_size << " bytes " << std::endl << (std::flush);
-               }
-               globals::options.search.hash_table_size = mb_size;
-               searcher->updateSearchOptions();
-               searcher->resizeHash(globals::options.search.hash_table_size);
-           }
-        }
-        else {
-            std::cout << debugPrefix << "warning: memory command ignored due to -H on command line" << std::endl;
-        }
+        setHashValue(cmd_args);
     }
     else if  (cmd_word == "egtpath") {
         size_t space = cmd_args.find_first_of(' ');

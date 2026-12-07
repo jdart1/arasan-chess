@@ -55,6 +55,9 @@ private:
         return true;
     }
 
+    // set the hash value from a string (value is in MB)
+    void setHashValue(const std::string &value);
+
     // Parse move input (may be preceded by "usermove" or may just be
     // move text)
     Move get_move(const std::string &cmd_word, const std::string &cmd_args);
