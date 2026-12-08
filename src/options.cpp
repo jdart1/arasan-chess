@@ -20,7 +20,7 @@ const int Options::MIN_RATING = 1000;
 const int Options::MAX_RATING = 3450;
 const int Options::MIN_HASH = 4;
 #ifdef _64BIT
-const int Options::MAX_HASH = 64 * 1024;
+const int Options::MAX_HASH = 256 * 1024;
 #else
 const int Options::MAX_HASH = 2048;
 #endif
