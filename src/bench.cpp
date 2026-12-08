@@ -47,7 +47,7 @@ Bench::Results Bench::bench(int hashSize, int depth, int cores, bool verbose)
     globals::options.book.book_enabled = globals::options.book.eco_enabled = false;
 
     // ensure TBs and NNUE are initialized
-    globals::delayedInit();
+    globals::delayedInit(true);
 
     SearchController *searcher = new SearchController();
     searcher->updateSearchOptions();

@@ -1571,7 +1571,7 @@ void Protocol::processWinboardOptions(const std::string &args) {
         Options::setOption<std::string>(value,globals::options.book.book_path);
         // force close of current book, opening of new one:
         globals::openingBook.close();
-        globals::delayedInit();
+        globals::delayedInit(true);
     } else if (name == "Book variety") {
         Options::setOption<unsigned>(value,globals::options.book.variety);
         globals::openingBook.setVariety(globals::options.book.variety);
@@ -1815,7 +1815,7 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
             Options::setOption<std::string>(value,globals::options.book.book_path);
             // force close of current book, opening of new one:
             globals::openingBook.close();
-            globals::delayedInit();
+            globals::delayedInit(true);
         }
         else if (uciOptionCompare(name,"Book variety")) {
             Options::setOption<unsigned>(value,globals::options.book.variety);
@@ -1903,7 +1903,7 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
         return true;
     }
     else if (uci && cmd == "isready") {
-        globals::delayedInit();
+        globals::delayedInit(true);
         std::cout << "readyok" << std::endl;
     }
     else if (uci && cmd_word == "position") {
@@ -2109,7 +2109,7 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
        }
     }
     else if (cmd_word == "eval") {
-        globals::delayedInit();
+        globals::delayedInit(true);
 #ifdef SYZYGY_TBS
         score_t tbscore;
         if (globals::options.search.use_tablebases) {
@@ -2260,7 +2260,7 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
         // "isready" and so it is possible tablebases and book are
         // not initialized. Make sure they are before we execute
         // "go:"
-        globals::delayedInit();
+        globals::delayedInit(true);
         if (do_ponder) {
             ponder<true>(board,NullMove,NullMove);
             // We should not send the move unless we have received a
@@ -2374,7 +2374,7 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
         predicted_move = NullMove;
         ponder_status = PonderStatus::None;
         start_fen.clear();
-        globals::delayedInit();
+        globals::delayedInit(true);
         searcher->clearHashTables();
         if (!analyzeMode && ics) {
            std::cout << "kib Hello from Arasan " << Arasan_Version << std::endl;
@@ -2421,7 +2421,7 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
         std::cout << " myname=\"" << "Arasan " << Arasan_Version << "\"" << std::endl;
         // set done = 0 because it may take some time to initialize tablebases.
         std::cout << "feature done=0" << std::endl;
-        globals::delayedInit();
+        globals::delayedInit(true);
         std::cout << "feature done=1" << std::endl;
         xboard42 = true;
     }
@@ -2442,7 +2442,7 @@ bool Protocol::do_command(const std::string &cmd, Board &board) {
         // This is a non-standard command used by the Arasan GUI to list book moves
 	std::vector<Move> bookMoves;
         unsigned count = 0;
-        globals::delayedInit(); // to allow "bk" before "new"
+        globals::delayedInit(true); // to allow "bk" before "new"
         if (globals::options.book.book_enabled) {
             count = globals::openingBook.book_moves(*main_board,bookMoves);
         }

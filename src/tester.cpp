@@ -28,7 +28,7 @@ void Tester::do_test(SearchController *searcher, const std::string &test_file, c
     globals::options.book.eco_enabled = false;
     globals::options.learning.position_learning = false;
 
-    globals::delayedInit();
+    globals::delayedInit(true);
 
     Board board;
     std::ifstream pos_file( test_file.c_str(), std::ios::in);

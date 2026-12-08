@@ -2019,7 +2019,7 @@ int CDECL main([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
         exit(-1);
     }
     atexit(globals::cleanupGlobals);
-    globals::delayedInit(); // ensure all init is done including TBs, network
+    globals::delayedInit(true); // ensure all init is done including TBs, network
     int errs = doUnit();
     std::cout << "Unit tests ran: " << errs << " error(s)" << std::endl;
     return errs;

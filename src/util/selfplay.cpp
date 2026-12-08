@@ -779,7 +779,7 @@ int CDECL main(int argc, char **argv) {
         exit(-1);
     }
     atexit(globals::cleanupGlobals);
-    globals::delayedInit();
+    globals::delayedInit(true);
     if (!globals::EGTBMenCount) {
         std::cerr << "warning: no tablebases found." << std::endl;
     }
@@ -800,7 +800,7 @@ int CDECL main(int argc, char **argv) {
     // update book to use new variety setting
     globals::openingBook.setVariety(globals::options.book.variety);
     // re-init book if needed
-    globals::delayedInit();
+    globals::delayedInit(true);
 
     int arg = 1;
     bool append = false;

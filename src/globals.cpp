@@ -32,10 +32,14 @@ extern "C" {
 #include <filesystem>
 #endif
 
-#ifdef SYZYGY_TBS
-static bool tb_init = false;
+static std::array<bool,4> initDone = { false, false, false, false };
 
-bool globals::tb_init_done() { return tb_init; }
+bool globals::initialized(globals::InitType t) {
+    return initDone[t];
+}
+
+#ifdef SYZYGY_TBS
+
 int globals::EGTBMenCount = 0;
 #endif
 
@@ -276,9 +280,9 @@ void globals::initGameFile() {
     }
 }
 
-void globals::delayedInit(bool verbose) {
+bool globals::delayedInit(bool verbose, bool terminateOnFatal) {
 #ifdef SYZYGY_TBS
-    if (options.search.use_tablebases && !globals::tb_init_done()) {
+    if (options.search.use_tablebases && !initialized(Syzygy)) {
         EGTBMenCount = 0;
         std::string path;
         if (options.search.syzygy_path == "") {
@@ -286,7 +290,7 @@ void globals::delayedInit(bool verbose) {
         }
         path = options.search.syzygy_path;
         EGTBMenCount = SyzygyTb::initTB(options.search.syzygy_path);
-        tb_init = true;
+        initDone[Syzygy] = true;
         if (verbose) {
             if (EGTBMenCount) {
                 std::stringstream msg;
@@ -301,32 +305,30 @@ void globals::delayedInit(bool verbose) {
         }
     }
 #endif
-    if (!nnueInitDone) {
+    if (!initialized(Network)) {
         if (options.search.nnueFile.size()) {
             const std::string &nnuePath = options.search.nnueFile;
-            nnueInitDone =
+            initDone[Network] =
                 loadNetwork(absolutePath(nnuePath) ? nnuePath.c_str() : derivePath(nnuePath), verbose);
-        } else if (verbose) {
-            std::cout << debugPrefix << "error: no NNUE file path was set, network not loaded"
+        }
+        if (!initialized(Network)) {
+            std::cout << debugPrefix << "fatal error: network not found, or not loaded correctly"
                       << std::endl;
         }
-        if (!nnueInitDone) {
-            // This is now a fatal error
-            std::cerr << "failed to load network, terminating." << std::endl;
-            exit(-1);
-        }
     }
-    // also initialize the book here
+    // Initialize the book here. Note the book could have been enabled since we last tried,
+    // so we always try to open it, if not opened already.
     if (options.book.book_enabled && !openingBook.is_open()) {
         if (openingBook.open(options.book.book_path.c_str()) && verbose) {
             std::cout << debugPrefix << "warning: opening book not found or invalid" << std::endl;
         } else if (verbose) {
             std::cout << debugPrefix << "loaded opening book from file " << options.book.book_path
                       << std::endl;
+            initDone[Book] = true;
         }
     }
     initGameFile();
-    if (options.book.eco_enabled && !eco->initalized()) {
+    if (options.book.eco_enabled && !initialized(Eco)) {
         std::string path(derivePath(ECO_DIR));
         bool ok = eco->init(path);
         if (verbose) {
@@ -334,16 +336,25 @@ void globals::delayedInit(bool verbose) {
                 std::cout << debugPrefix << "loaded ECO database from " << path << std::endl;
             else
                 std::cout << debugPrefix << "warning: failed to load ECO database from " << path << std::endl;
+            initDone[Eco] = true;
         }
     }
+    // failure to load the network is fatal
+    if (!initDone[Network]) {
+        if (terminateOnFatal)
+            exit(-1);
+        else
+            return false;
+    }
+    return true;
 }
 
 void globals::unloadTb() {
 #ifdef SYZYGY_TBS
-    if (tb_init_done()) {
+    if (initialized(Syzygy)) {
         // Note: Syzygy code will free any existing memory if
         // initialized more than once. So no need to do anything here.
-        tb_init = false;
+        initDone[Syzygy] = false;
     }
 #endif
 }

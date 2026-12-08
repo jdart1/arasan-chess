@@ -50,7 +50,9 @@ extern CACHE_ALIGN const uint8_t baseKPKB[24576];
 #include <cstdio>
 #endif
 
-extern bool tb_init_done();
+enum InitType { Network, Book, Syzygy, Eco };
+
+extern bool initialized(InitType type);
 
 extern const char *DEFAULT_NETWORK_NAME;
 
@@ -78,8 +80,9 @@ extern bool initOptions(bool autoLoadRC = true, const char *rcPath = nullptr, bo
 
 // Perform actions that need to be done before a game but after
 // program startup (chiefly ones that depend on runtime options
-// being set).
-extern void delayedInit(bool verbose = true);
+// being set). Returns false if a fatal error occurred; but if
+// terminateOnFatal is set, such an error will cause program exit
+extern bool delayedInit(bool verbose, bool terminateOnFatal = true);
 
 // Attempt to unload the tablebases (if in use),
 extern void unloadTb();
