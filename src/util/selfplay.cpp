@@ -81,7 +81,6 @@ static constexpr int MAX_MULTIPV = 10;
 
 static struct SelfPlayOptions {
     // Note: not all options are command-line settable, currently.
-    enum class RandomizeType { Nodes, MultiPV };
     unsigned minOutPly = 16;
     unsigned maxOutPly = 300;
     unsigned cores = 1;
@@ -128,7 +127,6 @@ static struct SelfPlayOptions {
     int randomTolerance = 0.5*Scoring::PAWN_VALUE;
     bool limitEarlyKingMoves = true;
     bool semiRandomize = false;
-    RandomizeType randomizeType = RandomizeType::MultiPV;
     unsigned semiRandomCount = 0; // contiguous semi-random plies per game
     unsigned multipv_limit = 8;
     score_t multiPVMargin = static_cast<score_t>(0.42 * Scoring::PAWN_VALUE);
@@ -307,59 +305,38 @@ class Monitor {
 
 // Somewhat randomize moves by either doing a multi-PV search or
 // doing a fixed-node instead of fixed-depth search.
-static void semiRandomMove(const Board &board, SelfPlayOptions::RandomizeType type, ThreadData &td,
-                           uint64_t prevNodes, StateType &state, MoveResult &mr,
-                           int &numCandidates) {
+static void semiRandomMove(const Board &board, ThreadData &td, StateType &state,
+                           MoveResult &mr, int &numCandidates) {
     Statistics stats;
     state = NormalState;
-    if (type == SelfPlayOptions::RandomizeType::Nodes) {
-        // TBD: this doesn't work reliably
-        // Base the target node count on the node count for the
-        // previous search, but randomize it somewhat.
-        std::uniform_int_distribution<uint64_t> node_dist(uint64_t(0.7 * prevNodes),
-                                                          uint64_t(1.3 * prevNodes));
-        Monitor monitor(node_dist(td.engine));
-        auto oldMonitor = td.searcher->registerMonitorFunction(
-            std::bind(&Monitor::nodeMonitor, &monitor, _1, _2));
-        mr.move = td.searcher->findBestMove(board, FixedDepth, Constants::INFINITE_TIME,
-                                            0, // extra time
-                                            sp_options.depthLimit + 2,
-                                            false, // background
-                                            false, // uci
-                                            stats, TalkLevel::Silent);
-        td.searcher->registerMonitorFunction(oldMonitor);
-        mr.score = stats.display_value;
-    } else { // multiPV
-        numCandidates = 0;
-        unsigned depth = sp_options.semiRandomDepthLimit
-                             ? sp_options.semiRandomDepthLimit
-                             : (sp_options.depthLimit > 2 ? sp_options.depthLimit - 2 : 1);
-        td.searcher->setMultiPV(sp_options.multipv_limit);
-        (void) td.searcher->findBestMove(
-            board, FixedDepth, Constants::INFINITE_TIME, 0, depth,
-            false, false, stats, TalkLevel::Silent);
-        td.searcher->setMultiPV(1);
-        if (stats.multipv_count == 0) {
-            // no moves, could be checkmate/stalemate
-            state = stats.state;
-            mr = MoveResult();
-            return;
-        }
-        // results are ranked in descending order by score
-        int maxScore = stats.multi_pvs[0].display_value;
-        MoveResult candidates[MAX_MULTIPV];
-        score_t margin = sp_options.multiPVMargin;
-        if (board.sideToMove() == White) {
-            margin = static_cast<score_t>(sp_options.whiteMarginAdjust * margin);
-        }
-        for (size_t i = 0; i < stats.multipv_count; ++i) {
-            const Statistics::MultiPVEntry &entry = stats.multi_pvs[i];
-            if (!IsNull(entry.best) && (maxScore - entry.display_value) <= margin) {
-                candidates[numCandidates++] = MoveResult(entry.best,entry.display_value);
-            }
-        }
-        mr = numCandidates ? pick(candidates, numCandidates, td) : MoveResult();
+    numCandidates = 0;
+    unsigned depth = sp_options.semiRandomDepthLimit
+                         ? sp_options.semiRandomDepthLimit
+                         : (sp_options.depthLimit > 2 ? sp_options.depthLimit - 2 : 1);
+    td.searcher->setMultiPV(sp_options.multipv_limit);
+    (void)td.searcher->findBestMove(board, FixedDepth, Constants::INFINITE_TIME, 0, depth, false,
+                                    false, stats, TalkLevel::Silent);
+    td.searcher->setMultiPV(1);
+    if (stats.multipv_count == 0) {
+        // no moves, could be checkmate/stalemate
+        state = stats.state;
+        mr = MoveResult();
+        return;
     }
+    // results are ranked in descending order by score
+    int maxScore = stats.multi_pvs[0].display_value;
+    MoveResult candidates[MAX_MULTIPV];
+    score_t margin = sp_options.multiPVMargin;
+    if (board.sideToMove() == White) {
+        margin = static_cast<score_t>(sp_options.whiteMarginAdjust * margin);
+    }
+    for (size_t i = 0; i < stats.multipv_count; ++i) {
+        const Statistics::MultiPVEntry &entry = stats.multi_pvs[i];
+        if (!IsNull(entry.best) && (maxScore - entry.display_value) <= margin) {
+            candidates[numCandidates++] = MoveResult(entry.best, entry.display_value);
+        }
+    }
+    mr = numCandidates ? pick(candidates, numCandidates, td) : MoveResult();
 }
 
 static void selfplay(ThreadData &td) {
@@ -442,13 +419,11 @@ static void selfplay(ThreadData &td) {
                 } else if (sp_options.semiRandomize && !skipRandom &&
                            (ply >= semiRandomStart) && (ply < semiRandomEnd) &&
                            (int(board.men()) > globals::EGTBMenCount) &&
-                           ((sp_options.randomizeType != SelfPlayOptions::RandomizeType::Nodes) ||
-                            (prevNodes && prevDepth >= sp_options.depthLimit))) {
+                           (prevNodes && prevDepth >= sp_options.depthLimit)) {
                     int candCount = 0;
                     MoveResult mr;
                     StateType state;
-                    semiRandomMove(board, sp_options.randomizeType, td, prevNodes, state, mr,
-                                   candCount);
+                    semiRandomMove(board, td, state, mr, candCount);
                     m = mr.move;
                     stats.state = state;
                     stats.display_value = score = mr.score;
