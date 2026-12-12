@@ -2810,6 +2810,7 @@ score_t Search::search()
     // pre-search pruning conditions
     const bool preSearchPruneOk = !in_check &&
         !node->PV() &&
+        IsNull(node->excluded) &&
         !(node->flags & (VERIFY|IID));
 
     const int improving = ply >= 2 && !in_check &&
@@ -2875,7 +2876,6 @@ score_t Search::search()
         !IsNull((node-1)->last_move) &&
         (depth >= 4*DEPTH_INCREMENT || !CaptureOrPromotion((node-1)->last_move)) &&
         board.getMaterial(board.sideToMove()).hasPieces() &&
-        IsNull(node->excluded) &&
         node->eval >= node->beta &&
         node->eval >= node->staticEval &&
         ((node->staticEval >= node->beta - int(0.25*Scoring::PAWN_VALUE) * (depth / DEPTH_INCREMENT - 6)) || (depth >= 12*DEPTH_INCREMENT)) &&
