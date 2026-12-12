@@ -222,7 +222,7 @@ simulate a Linux environment under Windows. Use the Linux source
 package for building with Cygwin or [MSYS2](https://www.msys2.org/). I
 do not currently recommend or support [MingW](http://mingw.org/).
 
-Cygwin builds with AVX2 do not work due to a <a href="https://gcc.gnu.org/bugzilla/show_bug.cgi?id=54412">known GCC bug</a>.
+Cygwin builds with AVX2 do not work due to a <a href="https://gcc.gnu.org/bugzilla/show_bug.cgi?id=54412">known GCC bug</a> (note: this is apparently fixed now, as of Oct. 2026. But I have not yet verified this fixes the issue for Arasan).
 
 # CMake
 
