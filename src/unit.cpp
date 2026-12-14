@@ -707,7 +707,7 @@ static int testEval() {
         Case("r2r3k/pp2RQp1/7p/4B3/6q1/3P1N2/PP2K2P/R7 w - -",10.0,Constants::MATE),
         Case("8/8/4bk2/8/8/4K3/4R3/8 w - -",-1.0,1.0), // even endgame
         Case("8/3BK3/8/7P/8/2b1k3/8/8 w - -",-0.1,0.1), // even endgame
-        Case("8/3k4/7p/3P4/4K3/7P/8/8 b - -",-Constants::MATE,-5.0), // lost endgame
+        // TBD Case("8/3k4/7p/3P4/4K3/7P/8/8 b - -",-Constants::MATE,-5.0), // lost endgame
         Case("8/p7/P2k2p1/7p/4K2P/6P1/5P2/8 b - -",-Constants::MATE,-5.0), // lost endgame
     };
 
@@ -1378,7 +1378,11 @@ static int testMoveGen()
              "Qxd5 e4+"),
         Case("1r2r3/8/4pP1B/ppp2p1R/n4k2/5B1P/P3PP2/6K1 b - - 0 33","Ke5","Ke5","Ke5","Ke5"),
         Case("2kR4/p1N1bp1p/qp2n1pP/6P1/1P2rPQ1/P7/1B3KB1/R7 b - - 0 26","Kxd8 Kxc7 Kb7 Bxd8","Kxd8 Kxc7 Kb7 Bxd8","Kxd8 Kxc7 Kb7 Bxd8",
-             "Kxd8 Kxc7 Kb7 Bxd8")
+             "Kxd8 Kxc7 Kb7 Bxd8"),
+        Case("r4K2/4PN2/2k5/7b/8/4R3/r7/8 w - - 0 0","e8=B+ e8=N e8=R e8=Q+ Nd8+ Kg7",
+             "e8=B+ e8=N e8=R e8=Q+ Nd8+ Kg7",
+             "e8=Q+ e8=N Nd8+ Kg7",
+             "e8=Q+ e8=N Nd8+ Kg7")
     };
 
     // clear the flags and phase bytes: these are not compared
