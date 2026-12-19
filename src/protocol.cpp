@@ -621,6 +621,13 @@ bool Protocol::processPendingInSearch(SearchController *controller, const std::s
             // need to prepare to search a new position.
             controller->terminateNow();
             return false;
+        }
+        else if (cmd_word == "go") {
+            // "go" during a search is a protocol violation. Do not
+            // execute it now: that would start a nested search on the
+            // same controller. Leave it pending until the current
+            // search completes.
+            return false;
         } else {
             // Most other commands do not terminate the search. Execute them
             // now. (technically, according the UCI spec, setoption is not
