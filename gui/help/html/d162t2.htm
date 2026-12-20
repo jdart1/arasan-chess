@@ -13,17 +13,20 @@
 </OBJECT>
 
 <A NAME="d162t2"></A><H1>What's New?</H1>
-<p>This is Arasan 26.1, released in October, 2026</p>
-Changes in Arasan 26.1:
+<p>This is Arasan 27.0, released in December, 2026</p>
+Changes in Arasan 27.0:
 <ol>
-<li>Changes to futility margin calculation</li>
-<li>Reword history heuristic and history pruning, retune</li>
-<li>Add some utility/tool programs</li>
-<li>LMR changes and tuning with Lakas</li>
-<li>Fixes/enhancements to selfplay utility</li>
-<li>Scale eval by material level</li>
-<li>Stricter FEN parsing and error reporting</li>
-<li>Retrain network with 3-tier learning/WDL schedule</li>
+<li>Book update, rework and correct steering book (basic.pgn)</li>
+<li>New network, adds pawn pair and threat features, network binary is compressed</li>
+<li>Retune network with 20.4B positions (16.4B lc0, 4B selfplay)</li>
+<li>fix BUILD_TYPE=old (no SIMD)</li>
+<li>add prefetch for SIMD operations, plus other SIMD optimizations</li>
+<li>updates and fixes to selfplay utility</li>
+<li>several bug fixes related to console input handling</li>
+<li>if node->excluded is non-null, perform no pre-search pruning</li>
+<li>Fix issues when "go" received during a search</li>
+<li>In reduced-strength mode, increase the resignation threshold</li>
+<li>Support for older Windows version (<10) removed</li>
 </ol>
 </BODY>
 </HTML>
