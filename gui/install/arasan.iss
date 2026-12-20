@@ -1,11 +1,11 @@
 [Setup]
 AppName=Arasan
-AppVerName=Arasan 26.1
-DefaultDirName={commonpf}\Arasan\26.1
-DefaultGroupName=Arasan 26.1
+AppVerName=Arasan 27.0
+DefaultDirName={commonpf}\Arasan\27.0
+DefaultGroupName=Arasan 27.0
 AppCopyright=Copyright 1994-2026 by Jon Dart. All Rights Reserved.
 Compression=bzip
-OutputBaseFilename=arasan32-v26.1-gui-installer
+OutputBaseFilename=arasan32-v27.0-gui-installer
 OutputDir=gui\install
 SourceDir=..\..
 UsePreviousAppDir=no

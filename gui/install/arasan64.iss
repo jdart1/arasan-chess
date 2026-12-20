@@ -1,13 +1,13 @@
 [Setup]
 AppName=Arasan (64-bit)
-AppVerName=Arasan 26.1
+AppVerName=Arasan 27.0
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-DefaultDirName={commonpf}\Arasan\26.1
-DefaultGroupName=Arasan 26.1
+DefaultDirName={commonpf}\Arasan\27.0
+DefaultGroupName=Arasan 27.0
 AppCopyright=Copyright 1994-2026 by Jon Dart. All Rights Reserved.
 Compression=bzip
-OutputBaseFilename=arasan64-v26.1-gui-installer
+OutputBaseFilename=arasan64-v27.0-gui-installer
 OutputDir=gui\install
 SourceDir=..\..
 UsePreviousAppDir=no

@@ -1,3 +1,15 @@
+Changes in Arasan 27.0 (Dec. 2026):
+ 1) Book update, rework and correct steering book (basic.pgn)
+ 2) New network, adds pawn pair and threat features, network binary is compressed
+ 3) Retune network with 20.4B positions (16.4B lc0, 4B selfplay)
+ 4) fix BUILD_TYPE=old (no SIMD)
+ 5) add prefetch for SIMD operations, plus other SIMD optimizations
+ 6) updates and fixes to selfplay utility
+ 7) several bug fixes related to console input handling
+ 8) if node->excluded is non-null, perform no pre-search pruning
+ 9) Fix issues when "go" received during a search
+ 10) In reduced-strength mode, increase the resignation threshold
+ 
 Changes in Arasan 26.1 (Oct. 2026):
  1) Changes to futility margin calcuation
  2) Rework history heuristic and history pruning, retune

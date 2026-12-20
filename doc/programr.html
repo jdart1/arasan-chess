@@ -2,12 +2,12 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
 <head>
-<title>Arasan Programmer's Guide - version 26.0</title>
+<title>Arasan Programmer's Guide - version 27.0</title>
 <meta name="description" content="technical information about the Arasan chess program, for programmers"/>
 <link rel="stylesheet" href="style_pg.css" type="text/css"/>
 </head>
 <body>
-<h1>Arasan Programmer's Guide - version 26.0</h1>
+<h1>Arasan Programmer's Guide - version 27.0</h1>
 <p>by Jon Dart</p>
 <br/>
 <p>Arasan is a chess program.</p>
@@ -948,13 +948,12 @@ Accumulator width reduced to 2x1536.</td></tr>
 <tr><td>2026-11-01</td><td>9b9d77b</td><td>v10</td><td>not released</td>
 <td>Threat features added (59,808 inputs: attacking piece and square, attacked piece and square; int8 weights).
 Accumulator width reduced to 2x1024.</td></tr>
-<tr><td>2026-11-05</td><td>651eb037</td><td>v11</td><td>not released</td>
+<tr><td>2026-11-05</td><td>651eb037</td><td>v11</td><td>27.0</td>
 <td>Accumulator width reduced to 2x768. Adds compression of feature weights.</td></tr>
 </table>
 <br/>
 <h3>Tuning and datasets</h3>
-<p>Network tuning was performed using the <a href="https://github.com/jdart1/bullet", target="_blank">Bullet tuner</a> using a combination of  positions from Arasan selfplay games (generated from the "selfplay" utility program) and Lc0 training data.
-The bullet script used for training is committed into the network subdirectory, as is the most recent training log.</p>
+<p>Network tuning was performed using the <a href="https://github.com/jdart1/bullet", target="_blank">Bullet tuner</a> using a combination of positions from Arasan selfplay games (generated from the "selfplay" utility program) and Lc0 training data. The latest network used about 16.4B filtered lc0 positions from the test91 run, 12-25-2025 through 11-25-2026, and 4B selfplay positions. The bullet script used for training is committed into the network subdirectory.
 <p>The network binary file must have, in the first four bytes, a version
 which is checked at runtime. This is added to the file by the training script.</p>
 <p>The actual network data is loaded at runtime from a file. Unlike Stockfish and many other programs,

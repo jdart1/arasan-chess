@@ -2,7 +2,7 @@
 cmake_minimum_required(VERSION 3.12 FATAL_ERROR)
 project(arasan)
 
-add_compile_definitions(ARASAN_VERSION=26.1)
+add_compile_definitions(ARASAN_VERSION=27.0)
 set(NETWORK arasanv11-20261205.nnue CACHE STRING "default network file name")
 
 set(CMAKE_VERBOSE_MAKEFILE ON)

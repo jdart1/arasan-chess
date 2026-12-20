@@ -2,7 +2,7 @@
 # Gnu Makefile for Arasan
 # Copyright 2004-2026 by Jon Dart. All Rights Reserved.
 #
-VERSION = 26.1
+VERSION = 27.0
 
 # paths, modify as needed:
 
