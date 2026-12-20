@@ -609,8 +609,12 @@ Move SearchController::findBestMove(
    if (!uci && !stats->end_of_game && globals::options.search.can_resign && !subOpt) {
       const Material &ourMat = board.getMaterial(board.sideToMove());
       const Material &oppMat = board.getMaterial(board.oppositeSide());
+      // in reduced-strength mode, increase the resignation threshold, because scores will
+      // be inaccurate, and the engine might resign prematurely.
+      score_t threshold = globals::options.search.resign_threshold;
+      if (globals::options.search.strength < 50) threshold += threshold*(50-globals::options.search.strength)/100;
       if (stats->display_value != Constants::INVALID_SCORE &&
-          (100*stats->display_value)/Scoring::PAWN_VALUE <= globals::options.search.resign_threshold &&
+          (100*stats->display_value)/Scoring::PAWN_VALUE <= threshold &&
           // don't resign KBN or KBB vs K unless near mate
           !(stats->display_value > -Constants::MATE &&
             ourMat.kingOnly () && !oppMat.hasPawns() &&
@@ -3542,7 +3546,7 @@ int Search::updateRootMove(const Board &b,
 // particular thread. This is called from the thread in which the
 // search will execute.
 void Search::init(NodeInfo *nodeStack, ThreadInfo *slave_ti) {
-    
+
     this->board = controller->initialBoard;
     node = nodeStack;
     assert(node);
