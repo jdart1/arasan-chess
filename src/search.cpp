@@ -1085,7 +1085,7 @@ static score_t staticNullPruningMargin(int depth, int improving)
 
 static int lmpCount(int depth, int improving)
 {
-    return LMP_MOVE_COUNT[improving][depth/DEPTH_INCREMENT] : Constants::MaxMoves;
+    return (depth <= LMP_DEPTH) ? LMP_MOVE_COUNT[improving][depth/DEPTH_INCREMENT] : Constants::MaxMoves;
 }
 
 #ifdef RAZORING
