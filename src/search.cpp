@@ -110,13 +110,11 @@ static int singularSearchDepth(int depth)
 static int CACHE_ALIGN LMR_REDUCTION[2][64][64];
 static int LMP_MOVE_COUNT[2][16];
 
-TUNABLE(LMP_BASE_IMP, 4, 0, 6);
-TUNABLE(LMP_BASE_NON_IMP, 2, 0, 4);
+TUNABLE(LMP_BASE_IMP, 400, 0, 600);
+TUNABLE(LMP_BASE_NON_IMP, 200, 0, 400);
 TUNABLE(LMP_DEPTH, 9, 8, 15);
-TUNABLE(LMP_EXP_IMP, 204, 120, 230);
-TUNABLE(LMP_EXP_NON_IMP, 195, 120, 230);
-TUNABLE(LMP_SLOPE_IMP, 75, 10, 150);
-TUNABLE(LMP_SLOPE_NON_IMP, 70, 10, 150);
+TUNABLE(LMP_SLOPE_IMP, 100, 10, 150);
+TUNABLE(LMP_SLOPE_NON_IMP, 50, 10, 150);
 
 #ifdef RAZORING
 TUNABLE(RAZOR_MARGIN, static_cast<score_t>(2.75*Scoring::PAWN_VALUE),
@@ -309,8 +307,8 @@ void Search::init() {
         }
     }
     for (int d = 0; d <= LMP_DEPTH; d++) {
-        LMP_MOVE_COUNT[0][d] = static_cast<int>(std::round(LMP_BASE_NON_IMP + LMP_SLOPE_NON_IMP * std::pow(d, LMP_EXP_NON_IMP/100.0)/100.0));
-        LMP_MOVE_COUNT[1][d] = static_cast<int>(std::round(LMP_BASE_IMP + LMP_SLOPE_IMP * std::pow(d, LMP_EXP_IMP/100.0)/100.0));
+        LMP_MOVE_COUNT[0][d] = static_cast<int>(std::round((LMP_BASE_NON_IMP + LMP_SLOPE_NON_IMP * d * d) / 100.0));
+        LMP_MOVE_COUNT[1][d] = static_cast<int>(std::round((LMP_BASE_IMP + LMP_SLOPE_IMP * d * d) / 100.0));
         //        std::cout << LMP_MOVE_COUNT[0][d] << ' ' << LMP_MOVE_COUNT[1][d] << std::endl;
     }
 /*
@@ -1087,8 +1085,7 @@ static score_t staticNullPruningMargin(int depth, int improving)
 
 static int lmpCount(int depth, int improving)
 {
-    return depth/DEPTH_INCREMENT <= LMP_DEPTH ?
-        LMP_MOVE_COUNT[improving][std::max(DEPTH_INCREMENT,depth)/DEPTH_INCREMENT] : Constants::MaxMoves;
+    return LMP_MOVE_COUNT[improving][depth/DEPTH_INCREMENT] : Constants::MaxMoves;
 }
 
 #ifdef RAZORING
@@ -2397,7 +2394,8 @@ bool Search::prune(const Board &b,
         const int pruneDepth = quiet ? depth - lmr(n,depth,moveIndex) : depth;
         if (quiet) {
             // do not use pruneDepth for LMP
-            if (!killer && moveIndex > lmpCount(depth,improving)) {
+            // eval condidation as in Integral
+            if (!killer && moveIndex > lmpCount(depth,improving || node->eval >= node->beta)) {
 #ifdef SEARCH_STATS
                 ++stats.lmp;
 #endif
